@@ -12,15 +12,19 @@ import { CalendarIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export function CalendarPage() {
-  const [selectedDate, setSelectedDate] = useState<Date>(new Date())
+  const [selectedDate, setSelectedDate] = useState(new Date())
   const [events] = useState(mockCalendarEvents)
   const [studyStreak] = useState(mockStudyStreak)
 
-  const getEventsForDate = (date: Date) => {
-    return events.filter((event) => isSameDay(parseISO(event.date), date))
+  const getEventsForDate = (date) => {
+    if (!(date instanceof Date) || isNaN(date.getTime())) return []
+    return events.filter((event) => {
+      const parsed = parseISO(event.date)
+      return parsed instanceof Date && !isNaN(parsed.getTime()) && isSameDay(parsed, date)
+    })
   }
 
-  const getDateStatus = (date: Date) => {
+  const getDateStatus = (date) => {
     const dayEvents = getEventsForDate(date)
     if (dayEvents.length === 0) return null
 
@@ -111,8 +115,11 @@ export function CalendarPage() {
                       }}
                       components={{
                         Day: ({ date, ...props }) => {
+                          if (!(date instanceof Date) || isNaN(date.getTime())) {
+                            return <button {...props}></button>
+                          }
+
                           const status = getDateStatus(date)
-                          const dayEvents = getEventsForDate(date)
 
                           return (
                             <div className="relative">
